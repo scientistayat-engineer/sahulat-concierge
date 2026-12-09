@@ -1,0 +1,9 @@
+tests/
+docs/
+evaluation/reports/
+evaluation/.runtime/
+logs/
+*.pptx
+*.docx
+.env
+.venv/

@@ -1,0 +1,35 @@
+flowchart TB
+  U([Customer: English / Roman Urdu]) --> UI["Web UI (frontend/index.html)<br/>chat, confirm card, live trace, wallet, insights"]
+  UI -->|"REST /api"| API["FastAPI routes"]
+  API --> G["Input guardrails: injection, length, PII masking"]
+  G --> ORC{{"Orchestrator: routes by intent, handoffs"}}
+  subgraph AGENTS["Specialist agents (system prompt + tool allow-list)"]
+    HS["Home Services"]
+    HA["Health Appointments"]
+    PS["Policy and Support"]
+  end
+  ORC --> HS
+  ORC --> HA
+  ORC --> PS
+  AGENTS <-->|"tool-calling"| LLM[("LLM: Groq main + fallback model")]
+  AGENTS --> REG["Tool registry (allow-list enforced in code)"]
+  subgraph TOOLS["Tools"]
+    T1["search_providers, check_availability"]
+    T2["prepare_booking / prepare_cancellation"]
+    T3["search_policies (BM25)"]
+    T4["wallet, payment and booking history"]
+    T5["escalate_to_human"]
+  end
+  REG --> TOOLS
+  T3 --> FAQ[["sahulat_policies_faq.md"]]
+  T2 --> PEND["Pending action: waits for explicit Confirm"]
+  PEND -->|"Confirm button (POST /confirm)"| EXE["Execute: spend-limit check, wallet charge, booking"]
+  TOOLS --> DB[("SQLite: bookings, wallet ledger, memory, sessions, handoffs")]
+  EXE --> DB
+  ORC -.-> TR["Tracer: traces table + JSON log, PII masked"]
+  REG -.-> TR
+  EXE -.-> TR
+  TR --> DB
+  TR -.->|"trace returned with each reply"| UI
+  EV["Evaluation harness: 10 scenarios, code-checked"] --> ORC
+  EV --> RPT["eval report JSON/MD"] --> API

@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+data/sahulat.db*
+logs/*.log*
+evaluation/.runtime/
+
+build/
